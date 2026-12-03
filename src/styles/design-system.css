@@ -1,0 +1,122 @@
+@import './ant-static.generated.css';
+
+/* The generated import contains Ant's fixed theme and cache map. These rules
+   keep the admitted subset aligned with the console's existing native shell. */
+.ant-typography,
+.ant-alert,
+.ant-tag {
+  color: inherit;
+  font-family: var(--font-body);
+}
+
+.ant-btn,
+.ant-alert,
+.ant-tag,
+.ant-typography {
+  animation: none !important;
+  transition: none !important;
+}
+
+.ant-btn:focus-visible,
+.ant-tag:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.native-select-field,
+.native-select-field__control,
+.native-select-field select {
+  min-width: 0;
+}
+
+.native-select-field {
+  flex-wrap: wrap;
+}
+
+.native-select-field__control {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.native-select-field.field .native-select-field__control,
+.native-select-field.field select {
+  width: 100%;
+}
+
+.native-select-field__help,
+.native-select-field__error {
+  flex-basis: 100%;
+}
+
+.ant-btn.btn {
+  height: auto;
+  min-height: 2.25rem;
+  padding: 0.4rem 0.9rem;
+  box-shadow: none;
+  font-family: var(--font-body);
+  font-weight: 600;
+}
+.ant-btn.btn--primary,
+.ant-btn.btn--primary:hover:not(:disabled) {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--accent-contrast);
+}
+.ant-btn.btn--danger,
+.ant-btn.btn--danger:hover:not(:disabled) {
+  background: var(--bad);
+  border-color: var(--bad);
+  color: var(--bad-contrast);
+}
+
+.ant-btn.btn--danger-outline { color: var(--bad); border-color: var(--bad); }
+.ant-btn.btn--small { min-height: 1.9rem; padding: 0.2rem 0.6rem; }
+.ant-btn.btn--large { min-height: 2.75rem; padding: 0.6rem 1.2rem; }
+.page-header .ant-typography, .empty > .ant-typography { margin: 0; color: inherit; }
+.ant-tag.badge { margin: 0; padding: 0 0.45rem; color: var(--fg); font: 600 0.875rem/1.5 var(--font-mono); }
+.ant-tag.badge--ok { color: var(--ok); background: var(--ok-bg); }
+.ant-tag.badge--info { color: var(--info); background: var(--info-bg); }
+.ant-tag.badge--warn { color: var(--warn); background: var(--warn-bg); }
+.ant-tag.badge--bad { color: var(--bad); background: var(--bad-bg); }
+
+.ant-alert.form-error { color: var(--bad); background: var(--bad-bg); border-color: var(--bad); border-left-width: 0.375rem; }
+.ant-alert.form-error .ant-alert-message,
+.ant-alert.form-error .ant-alert-description { color: inherit; font: inherit; }
+
+.resource-summary,
+.resource-navigation,
+.resource-state { margin-block: 1rem; }
+.resource-summary,
+.resource-navigation { min-width: 0; }
+.resource-state--stale {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--warn);
+  border-left-width: 0.375rem;
+  border-radius: var(--radius);
+  background: var(--warn-bg);
+}
+.resource-state--stale .ant-btn { margin-top: 0.5rem; }
+.resource-state time { white-space: nowrap; }
+
+@media (forced-colors: active) {
+  :focus-visible,
+  .ant-btn:focus-visible,
+  .ant-tag:focus-visible {
+    outline: 3px solid Highlight !important;
+    outline-offset: 2px;
+  }
+
+  .panel,
+  .card,
+  .badge,
+  .btn,
+  .ant-alert,
+  .ant-btn,
+  .ant-tag,
+  input,
+  select,
+  textarea {
+    border-color: CanvasText !important;
+  }
+}

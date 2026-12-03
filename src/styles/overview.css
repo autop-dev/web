@@ -1,0 +1,58 @@
+/* Overview: problems only. Open escalations lead at full width, then
+   offline runners, then paused projects; then unfinished setup. */
+.attention {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.attention__groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+@media (min-width: 48rem) {
+  .attention__groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* The lead, and a secondary panel alone in its row, span the grid. */
+  .attention__group--lead,
+  .attention__group--lead + .attention__group:last-child,
+  .attention__group:only-child {
+    grid-column: 1 / -1;
+  }
+}
+/* Repository and project names can be one unbroken 100-character word. */
+.attention__group {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.attention__group h3 {
+  margin: 0;
+}
+/* Doubled to outrank .panel, which App.css declares later in the bundle. */
+.panel.attention__group--warn {
+  border-left: 0.375rem solid var(--warn);
+}
+.attention__group .attention__count {
+  display: table;
+  margin-block: 0.9rem 0.65rem;
+}
+.attention__group .attention__count .badge {
+  font-size: 1rem;
+}
+.stale {
+  color: var(--warn);
+}
+
+.attention__group .panel__header { align-items: baseline; gap: 0.5rem; }
+.attention__group .panel__header > a { font-size: 0.875rem; }
+.attention__group .plain > li + li { padding-top: 0.65rem; margin-top: 0.65rem; border-top: 1px solid var(--border); }
+.panel.attention__group--warn { background: var(--warn-bg); }
+.attention__source-error .ant-btn { margin-top: 0.35rem; }
+
+@media (forced-colors: active) {
+  .attention__group .attention__count .badge {
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+}

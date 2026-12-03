@@ -1,0 +1,117 @@
+# CI for the console. A pull request runs the gate (lint, typecheck, file checks,
+# and a production build); a push to main runs only the `deploy` job, which releases
+# the merge commit (D84/D90) without rerunning the gate the PR already passed
+# (control C80). The deploy stays in this file because its keyless identity
+# may be bound to this workflow's path. Firebase's predeploy rebuilds the bundle, so a broken build
+# still stops a release, and ATC files a red main run like any other.
+#
+# No Playwright in CI (C80): the browser suite and the screenshot capture were
+# ~15 min of every run and nearly all of this repository's Actions minutes.
+# Autop's coder runs `npm test` before every push, and screenshots are captured
+# and read locally (AGENTS.md).
+name: CI
+
+on:
+  pull_request:
+    branches: [main, 'epic/**']
+    # `ready_for_review` so the first non-draft head gets its run.
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Never cancel an in-flight production release.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    # Not on a push to main: the PR ran this gate (C80). Draft heads run no CI
+    # either (spend review 2026-10-18): Autop's coder runs the gates before
+    # every push and its pre-review loop pushes many drafts.
+    if: >-
+      github.event_name != 'push' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:files
+      - run: npm run build:prod
+
+  deploy:
+    name: deploy web
+    if: >-
+      github.repository == 'autop-dev/web' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+
+      - name: Install console dependencies
+        run: npm ci
+
+      # Install tooling before creating short-lived deployment credentials.
+      - name: Install Firebase CLI
+        run: npm install --global firebase-tools@15.32.0
+
+      - name: Skip superseded commits
+        id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          current_head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [ "$current_head" = "$GITHUB_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Skipping deployment: this commit is no longer the main branch head." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Authenticate to Firebase without a stored key
+        if: steps.head.outputs.current == 'true'
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          project_id: autopilot-88d34
+          workload_identity_provider: projects/1047575512305/locations/global/workloadIdentityPools/web-github/providers/github
+          service_account: web-deploy@autopilot-88d34.iam.gserviceaccount.com
+
+      - name: Deploy the web site
+        if: steps.head.outputs.current == 'true'
+        run: >-
+          firebase deploy --project autopilot-88d34 --only hosting:app
+          --non-interactive --message "GitHub Actions $GITHUB_SHA"
+
+      - name: Verify the live page matches this commit
+        if: steps.head.outputs.current == 'true'
+        run: |
+          curl --fail --silent --show-error --retry 3 --max-time 30 \
+            "https://app.autop.dev/?deploy=$GITHUB_SHA" --output "$RUNNER_TEMP/web-live.html"
+          cmp dist/index.html "$RUNNER_TEMP/web-live.html"
+
+      - name: Record deployment
+        if: steps.head.outputs.current == 'true'
+        run: |
+          echo "Deployed commit $GITHUB_SHA to https://app.autop.dev" >> "$GITHUB_STEP_SUMMARY"

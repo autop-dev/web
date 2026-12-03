@@ -1,0 +1,253 @@
+/* Job tables (spec 006 US5): the job, its target and its state read in that
+   order of weight, and priority and time step back. Failed, exhausted and
+   needs-human rows add a mark at the row's start and a heavier badge; the
+   row order is always the API's. Overview and project detail share this
+   table. App.css comes later in the bundle, so a rule here that sets a
+   property App.css also sets needs the stronger selector. */
+.table--jobs .job-id {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+}
+.table--jobs .job-target {
+  font-family: var(--font-mono);
+}
+.table--jobs .job-meta {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* Project, repository and runner (spec 024 US3) wrap a long name inside a
+   floor width, so a narrow screen scrolls the table's own wrapper sideways
+   rather than the page or a crushed column. */
+.table--jobs .job-context {
+  min-width: 8rem;
+}
+.table--jobs .job-target {
+  min-width: 10rem;
+}
+.job-last-attempt {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+/* A border (not a shadow or fill, so it survives forced colours) on a
+   positioned layer, so marked and unmarked rows keep one text edge. The
+   first column's padding keeps the mark clear of the job link's focus ring
+   (3px at a 2px offset) at every width. */
+.table.table--jobs th:first-child {
+  padding-left: 0.75rem;
+}
+.job-attention > th {
+  position: relative;
+}
+.job-attention > th::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-left: 0.3rem solid var(--bad);
+}
+/* the mark takes its badge's tone, so the two cannot disagree */
+.job-attention:has(.badge--warn) > th::before {
+  border-left-color: var(--warn);
+}
+.job-attention .badge {
+  /* the heavier border takes from the padding, so the chip never jumps */
+  border-width: 2px;
+  padding: 0 calc(0.45rem - 1px);
+  line-height: calc(1.5em - 2px);
+}
+
+/* A long project name in the filter shortens inside its select. */
+.filters select {
+  width: 100%;
+}
+.jobs-collection,
+.job-detail {
+  min-width: 0;
+  margin-block: 1rem;
+}
+.jobs-collection {
+  display: grid;
+  gap: 0.75rem;
+}
+.jobs-collection > * {
+  margin-block: 0;
+}
+.job-detail {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1rem;
+}
+.job-detail > :nth-child(n + 3) {
+  grid-column: 1 / -1;
+}
+.job-detail > .panel {
+  margin: 0;
+}
+.jobs-collection .table--jobs {
+  min-width: 46rem;
+}
+.jobs-filters-disclosure > summary {
+  display: none;
+}
+.jobs-filters-disclosure > summary[hidden] {
+  display: none;
+}
+
+@media (max-width: 40rem) {
+  .jobs-filters-disclosure > summary {
+    display: list-item;
+    box-sizing: border-box;
+    min-height: 2.75rem;
+    padding: 0.65rem 1rem;
+    color: var(--fg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .jobs-filters-disclosure[open] > summary {
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+  .jobs-filters-disclosure[open] > .filters {
+    border-top: 0;
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
+  .table.table--jobs th,
+  .table.table--jobs td {
+    padding-left: 0.4rem;
+    padding-right: 0.4rem;
+  }
+  .jobs-collection .table--jobs {
+    min-width: 36rem;
+  }
+}
+
+.jobs-filter-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 0 0 0.5rem;
+}
+.jobs-filter-summary p,
+.jobs-bound {
+  margin: 0;
+}
+.jobs-filter-summary p {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.jobs-bound {
+  margin-bottom: 0.75rem;
+}
+.source-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+.source-status p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Spec 031: a header row above the in-flight entries and one above the
+   finished ones, shown only when both groups have entries; under forced
+   colours a border keeps the groups apart. */
+.table--jobs .job-group th {
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 0.5rem 0.75rem;
+  border-bottom-color: var(--control-line);
+}
+@media (forced-colors: active) {
+  .jobs-filters-disclosure > summary {
+    border-color: CanvasText;
+  }
+  .table--jobs .job-group th {
+    border-top: 1px solid CanvasText;
+  }
+}
+
+/* On a phone each job is a stacked row rather than a seven-column table:
+   kind and state on the first line, the target and its time on the second,
+   project and runner on the third. The markup is the same table, so the
+   heading row stays readable to assistive technology, only out of sight. */
+@media (max-width: 40rem) {
+  .jobs-collection .table--jobs,
+  .table.table--jobs {
+    min-width: 0;
+  }
+  .table--jobs thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .table--jobs,
+  .table--jobs tbody,
+  .table--jobs .job-group th {
+    display: block;
+  }
+  .table--jobs tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.15rem 0.75rem;
+    align-items: baseline;
+    padding: 0.7rem 0.85rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .table--jobs tbody tr.job-group {
+    display: block;
+    padding: 0;
+  }
+  .table.table--jobs tbody tr > th,
+  .table.table--jobs tbody tr > th:first-child,
+  .table.table--jobs tbody tr > td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .table.table--jobs .job-group th {
+    padding: 0.5rem 0.85rem;
+    border-bottom: 1px solid var(--control-line);
+  }
+  .table--jobs tbody tr > .job-id { grid-area: 1 / 1; }
+  .table--jobs tbody tr > td:nth-child(5) { grid-area: 1 / 2; justify-self: end; }
+  .table--jobs tbody tr > .job-target { grid-area: 2 / 1; }
+  .table--jobs tbody tr > td:nth-child(7) { grid-area: 2 / 2; display: block; justify-self: end; }
+  .table--jobs tbody tr > td:nth-child(2) { grid-area: 3 / 1; }
+  .table--jobs tbody tr > td:nth-child(4) { grid-area: 3 / 2; justify-self: end; color: var(--muted); font-size: 0.875rem; }
+  .table--jobs tbody tr > td:nth-child(6) { display: none; }
+  .table--jobs .job-context,
+  .table--jobs .job-target {
+    min-width: 0;
+    font-size: 0.925rem;
+  }
+  .table--jobs .job-context a { color: var(--muted); }
+  /* The attention mark moves from the first cell to the whole row. */
+  .job-attention {
+    position: relative;
+  }
+  .job-attention > th::before {
+    display: none;
+  }
+  .job-attention::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-left: 0.3rem solid var(--bad);
+  }
+  .job-attention:has(.badge--warn)::before {
+    border-left-color: var(--warn);
+  }
+}

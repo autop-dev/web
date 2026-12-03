@@ -1,0 +1,155 @@
+/* Spec 042 US7: project conversations. Titles are person text and wrap; nothing here may widen the page at
+   390 px. */
+.authoring-new {
+  margin-bottom: 1rem;
+}
+.authoring-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.authoring-actions .authoring-new { margin: 0; }
+.authoring-kind { display: inline-block; margin: 0.25rem 0 0 0.5rem; }
+.authoring-route {
+  overflow-wrap: anywhere;
+}
+.authoring-filed {
+  display: block;
+  margin-top: 0.25rem;
+  font-weight: 400;
+}
+.authoring-starter--inline {
+  display: none;
+  font-weight: 400;
+}
+.table--authoring .badge {
+  white-space: normal;
+}
+
+.setup-checklist ul { margin: 0; padding: 0; list-style: none; }
+.setup-checklist li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) auto; gap: 0.5rem; align-items: start; padding: 0.5rem 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.setup-checklist li:last-child { border-bottom: 0; }
+.setup-checklist small { display: block; color: var(--muted); font-size: 0.875rem; }
+.setup-checklist__mark { font-weight: 700; text-align: center; }
+.setup-checklist__mark--done { color: var(--ok); }
+.setup-checklist__mark--missing { color: var(--bad); }
+.setup-checklist__action { text-align: right; }
+
+@media (max-width: 40rem) {
+  .authoring-starter--inline {
+    display: block;
+    margin-top: 0.25rem;
+  }
+  .table.table--authoring th,
+  .table.table--authoring td {
+    padding: 0.6rem 0.5rem;
+  }
+  .setup-checklist li { grid-template-columns: 1.5rem minmax(0, 1fr); }
+  .setup-checklist__action { grid-column: 2; text-align: left; }
+}
+
+/* Spec 042 US8: the conversation page. The person's messages sit right, the
+   assistant's left, plane notes muted; Markdown and long words wrap. */
+.transcript { display: grid; gap: 0.75rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.message { max-width: min(44rem, 92%); min-width: 0; padding: 0.6rem 0.85rem; border: 1px solid var(--border); border-radius: 0.5rem; background: var(--surface); overflow-wrap: anywhere; }
+.message--person { justify-self: end; border-color: var(--control-line); }
+.message--plane { justify-self: center; border-style: dashed; background: transparent; color: var(--muted); }
+.message__meta { margin: 0 0 0.25rem; }
+.message__note { margin: 0; white-space: pre-wrap; }
+.message__choices, .composer__actions, .composer__status { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.message__choices { margin-top: 0.5rem; }
+.message__choices .btn { white-space: normal; text-align: left; }
+.composer { display: grid; gap: 0.75rem; }
+.composer p { margin: 0; }
+.composer textarea { width: 100%; min-width: 0; }
+.authoring-delete { display: grid; min-width: 0; max-width: 28rem; justify-items: end; gap: 0.35rem; }
+.authoring-delete p { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.authoring-delete .confirm { justify-content: flex-end; }
+
+/* On the phone the composer stays at the bottom while the transcript scrolls;
+   under a short or empty transcript the page fills the viewport so the
+   composer still rests at its foot. */
+@media (max-width: 40rem) {
+  .main:has(> .authoring-session) { display: flex; flex-direction: column; padding-bottom: 0; }
+  .authoring-session { flex: 1 0 auto; display: flex; flex-direction: column; }
+  .authoring-session > .composer { margin-top: auto; }
+  .composer { position: sticky; bottom: 0; padding: 0.75rem 0; background: var(--bg); border-top: 1px solid var(--border); }
+  .authoring-session .btn { min-height: 2.75rem; }
+  .authoring-delete { max-width: 100%; justify-items: start; }
+  .authoring-delete p { text-align: left; }
+  .authoring-delete .confirm { justify-content: flex-start; }
+  .message { scroll-margin-bottom: 12rem; }
+}
+
+/* Spec 042 US9: the proposal card. Stories indent under their epic; titles,
+   repositories and branch names wrap; the card never widens the page at
+   390 px. */
+.proposal h2 { margin: 0.2rem 0 0; overflow-wrap: anywhere; font-size: clamp(1.15rem, 2vw, 1.4rem); line-height: 1.25; }
+.proposal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-bottom: 0.85rem;
+}
+.proposal__eyebrow {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.proposal__spec, .proposal__meta, .proposal__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; margin: 0; }
+.proposal__spec { margin-bottom: 0.75rem; overflow-wrap: anywhere; }
+.proposal__tree, .proposal__tree ul { margin: 0; padding: 0; list-style: none; }
+.proposal__tree ul { margin-left: 1.25rem; padding-left: 0.75rem; border-left: 2px solid var(--border); }
+.proposal__row { min-width: 0; padding: 0.5rem 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.proposal__title { display: block; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.proposal__title::before { content: '▸ '; color: var(--muted); }
+.proposal__title[aria-expanded='true']::before { content: '▾ '; }
+.proposal__meta { margin-top: 0.25rem; color: var(--muted); }
+.proposal__meta code { overflow-wrap: anywhere; }
+.proposal__error { color: var(--fg); }
+.proposal__body { margin-top: 0.5rem; padding: 0.5rem 0.75rem; border-left: 2px solid var(--control-line); }
+.proposal__footer { margin: 0.25rem 0 0; font-family: var(--font-mono); }
+.proposal__retry p { margin: 0; }
+.proposal__actions { gap: 0.5rem 0.75rem; margin-top: 1rem; }
+.proposal__retry { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem 0.75rem; margin-top: 1rem; }
+.message__reasons { margin: 0.5rem 0 0; padding-left: 1.25rem; font-family: var(--font-mono); font-size: 0.875rem; }
+
+/* Spec 044 US8: grouped setup writes, text previews and repository progress. */
+.write-plan h2, .write-plan h3, .write-plan p { overflow-wrap: anywhere; }
+.write-plan__summary { margin-top: -0.5rem; color: var(--muted); }
+.write-plan__groups { display: grid; gap: 1rem; }
+.write-plan__repo { min-width: 0; padding: 0.75rem; border: 1px solid var(--border); border-radius: var(--radius); }
+.write-plan__repo h3 { margin: 0 0 0.5rem; font-size: 1rem; }
+.write-plan__pull, .write-plan__labels, .write-plan__scaffold { margin: 0.4rem 0; }
+.write-plan__pull .muted, .write-plan__labels .muted, .write-plan__scaffold .muted { margin-right: 0.35rem; }
+.write-plan__files, .write-plan__verification, .write-plan__progress { margin: 0; padding: 0; list-style: none; }
+.write-plan__files > li { padding: 0.5rem 0; border-top: 1px solid var(--border); }
+.write-plan summary { cursor: pointer; overflow-wrap: anywhere; }
+.write-plan summary .badge { margin-left: 0.35rem; }
+.write-plan pre { max-height: 20rem; margin: 0.5rem 0 0; padding: 0.75rem; overflow: auto; border: 1px solid var(--border); border-radius: 0.25rem; background: var(--bg); white-space: pre-wrap; overflow-wrap: anywhere; }
+.write-plan__verification { display: grid; gap: 0.25rem; margin-top: 0.5rem; }
+.write-plan__verification li, .write-plan__progress li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.35rem 0.75rem; }
+.write-plan__verification code, .write-plan__progress code { min-width: 0; overflow-wrap: anywhere; }
+.write-plan__verify--ok { color: var(--ok); }
+.write-plan__verify--bad { color: var(--bad); }
+.write-plan__verify--muted { color: var(--muted); }
+.write-plan__progress { display: grid; gap: 0.5rem; margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border); }
+.write-plan__progress > li > span { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.write-plan__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+.write-plan .native-dialog__actions { display: flex; }
+.write-plan .confirm .btn { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+
+@media (max-width: 40rem) {
+  .proposal__header { flex-wrap: wrap; }
+  .proposal__tree ul { margin-left: 0.5rem; padding-left: 0.5rem; }
+  .proposal__title { min-height: 2.75rem; }
+  .write-plan__repo { padding: 0.6rem; }
+  .write-plan summary { min-height: 2.75rem; padding: 0.65rem 0; }
+  .write-plan__verification li, .write-plan__progress li { align-items: flex-start; flex-direction: column; }
+}

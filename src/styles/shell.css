@@ -1,0 +1,415 @@
+/* Shell geometry (spec 006 US3, spec 015 US1). One bar holds the brand at the
+   left and New Task at the right. One round profile button holds the account menu and workspace picker
+   in the sidebar footer. The main
+   navigation is a column at the left beside the content. Dashboards and
+   tables use the full width between fluid gutters; forms and prose keep
+   their own reading measures (App.css). The column narrows below 13rem where
+   it would leave the content under 75% of the width (FR-001). Document order
+   is skip link, Menu, brand, New Task, links, profile/workspace menu, content, so
+   the keyboard order is the conventional one for a top bar. */
+.app {
+  --gutter: clamp(1rem, 2vw, 2rem);
+  --shell-nav-expanded-width: min(13rem, 25% - 2 * var(--gutter) - 0.25rem);
+  --shell-nav-collapsed-width: 3.5rem;
+}
+.app--shell {
+  display: grid;
+  grid-template-columns: var(--shell-nav-expanded-width) minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas:
+    'head head'
+    'banner banner'
+    'nav main';
+}
+.topbar {
+  grid-area: head;
+  /* Above the sticky column and the phone drawer, so the account menu and
+     "Menu" stay reachable over both. */
+  position: relative;
+  z-index: 21;
+  min-height: 4rem;
+  padding: 0.6rem var(--gutter);
+  flex-wrap: nowrap;
+}
+.account {
+  margin-left: auto;
+  min-width: 0;
+  gap: 0.6rem;
+}
+.workspace-content {
+  display: contents;
+}
+.banner {
+  grid-area: banner;
+  flex-wrap: wrap;
+  padding: 0.6rem var(--gutter);
+}
+.banner > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.nav {
+  grid-area: nav;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 1.25rem 0.75rem 1.25rem var(--gutter);
+  /* Local tokens give the sidebar its own readable graphite surface. */
+  --surface: #20241f;
+  --fg: #edf2e5;
+  --muted: #b3bda8;
+  --border: #414b39;
+  --control-line: #8d9b80;
+  --focus: var(--brand);
+  --neutral-bg: #30392a;
+  color: var(--fg);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+}
+/* Each link is its icon then its label (spec 015 US2). Where the column is
+   too narrow for both on one line, the label wraps under its icon rather
+   than overflowing. */
+.nav__link {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.65rem;
+  min-height: 2.8rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+}
+.nav__link[aria-current='page'] { border-color: currentColor; }
+.nav__icon {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+/* Workspace context and the compact toggle stay together at the foot. */
+.nav__footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 1.25rem;
+  flex-shrink: 0;
+  width: 100%;
+}
+.nav .nav__collapse {
+  align-self: flex-start;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  min-height: 2rem;
+  padding: 0;
+}
+.nav__collapse svg { flex: none; }
+.nav .ant-btn {
+  color: inherit;
+  border-color: var(--control-line);
+}
+.nav .ant-btn:hover:not(:disabled) {
+  color: inherit;
+  background: var(--neutral-bg);
+  border-color: currentColor;
+}
+.main {
+  grid-area: main;
+  padding: 1.5rem var(--gutter) 4rem;
+}
+.menu-toggle,
+.nav-backdrop {
+  display: none;
+}
+
+/* The footer profile opens upward so its actions stay inside the viewport. */
+.account-menu {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+}
+.account-menu__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  min-width: 2.5rem;
+  padding: 0;
+  border: 1px solid var(--control-line);
+  border-radius: 50%;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+.account-menu__toggle:hover,
+.account-menu__toggle[aria-expanded='true'] {
+  border-color: var(--border);
+  background: var(--neutral-bg);
+}
+.account-menu__toggle:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.account-menu__panel {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 0.4rem);
+  z-index: 25;
+  display: grid;
+  gap: 0.85rem;
+  box-sizing: border-box;
+  width: min(18rem, calc(100vw - 2 * var(--gutter)));
+  max-height: calc(100dvh - 10rem);
+  overflow-y: auto;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 28px rgb(32 36 31 / 0.14);
+}
+.account-menu__panel[hidden] {
+  display: none;
+}
+.account-menu__who {
+  display: grid;
+  gap: 0.1rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.account-menu__who .muted {
+  font-size: 0.875rem;
+}
+.account-menu__panel .btn {
+  justify-self: start;
+}
+.workspace-selector {
+  display: grid;
+  gap: 0.15rem;
+  width: 100%;
+  min-width: 0;
+}
+.workspace-selector > label {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.workspace-selector__control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.workspace-selector select {
+  background-color: var(--surface);
+  color: var(--fg);
+  width: 100%;
+  min-width: 0;
+}
+
+/* Collapsed, the desktop sidebar is a rail of icons: each label stays the
+   link's accessible name (and its title tooltip) but is hidden from sight,
+   and the current page keeps the same rounded outline around its icon.
+   The border also survives forced colours. Never applies to the phone drawer. */
+@media (min-width: 40.0625rem) {
+  #root { height: 100dvh; }
+  body:has(.design-preview-notice) {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100dvh;
+  }
+  body:has(.design-preview-notice) #root { height: 100%; min-height: 0; }
+  .app.app--shell {
+    height: 100%;
+    min-height: 0;
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .app.app--shell.app--chat { height: 100%; }
+  .nav { min-height: 0; overflow-y: auto; }
+  .nav > * { flex-shrink: 0; }
+  .main { min-height: 0; overflow-y: auto; }
+  /* Fixed positioning escapes the scrolling sidebar in both desktop modes. */
+  .account-menu__panel {
+    position: fixed;
+    left: var(--gutter);
+    bottom: 7rem;
+  }
+  .app--nav-collapsed {
+    grid-template-columns: var(--shell-nav-collapsed-width) minmax(0, 1fr);
+  }
+  .app--nav-collapsed .nav {
+    padding-inline: 0.5rem;
+    align-items: center;
+  }
+  .app--nav-collapsed .nav__label {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .app--nav-collapsed .nav__link {
+    text-decoration: none;
+    padding-inline: 0.4rem;
+  }
+  .app--nav-collapsed .nav__collapse { align-self: center; }
+  .app--nav-collapsed .account-menu { display: flex; justify-content: center; }
+  .app--nav-collapsed .account-menu__panel {
+    position: fixed;
+    left: calc(var(--shell-nav-collapsed-width) + 0.5rem);
+    bottom: 1.25rem;
+    width: 18rem;
+  }
+}
+
+/* Forced colours repaint author border colours, transparent included, so
+   only the current page keeps a visible border. */
+@media (forced-colors: active) {
+  .nav__link:not([aria-current='page']) {
+    border-color: Canvas;
+  }
+}
+
+/* Up to 50rem that column is narrower than its labels with their usual
+   padding ("Organisations" is about 6.5rem), so the padding tightens. */
+@media (min-width: 40.0625rem) and (max-width: 50rem) {
+  .nav {
+    padding-inline: 0.5rem 0.25rem;
+  }
+  .nav__link {
+    padding-inline: 0;
+  }
+}
+
+/* Phones and 200% zoom get one column: a single bar (Menu, brand, New Task) and the navigation as a drawer from the left
+   behind "Menu". The bar stays above the drawer and its backdrop, so "Menu"
+   closes the drawer it opened. */
+@media (max-width: 40rem) {
+  .app--shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: 'head' 'banner' 'main';
+  }
+  .topbar {
+    /* The bar stays in reach on a long page, so Menu and New Task do too. */
+    position: sticky;
+    top: 0;
+    min-height: 3.5rem;
+    padding-block: 0.4rem;
+    gap: 0.5rem 0.75rem;
+  }
+  .brand {
+    min-width: 0;
+  }
+  .account {
+    gap: 0.25rem;
+  }
+  .account .chat-new {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding-inline: 0.6rem;
+    justify-content: center;
+  }
+  .account-menu__panel { width: 100%; }
+  .menu-toggle {
+    display: inline-flex;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+  .nav .nav__collapse {
+    display: none;
+  }
+  .nav {
+    display: none;
+    position: fixed;
+    /* Set from the bar's measured bottom edge when the drawer opens (App.tsx). */
+    top: var(--drawer-top, 3.5rem);
+    bottom: 0;
+    left: 0;
+    width: min(18rem, 85vw);
+    padding-top: 1rem;
+    overflow-y: auto;
+    z-index: 20;
+  }
+  .nav--open {
+    display: flex;
+  }
+  .nav-backdrop--open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgb(0 0 0 / 0.5);
+    z-index: 19;
+  }
+  .main {
+    padding-block: 1rem 3rem;
+  }
+}
+
+/* The brand, account and navigation share a restrained tool identity. */
+.account__avatar { font: 1rem var(--font-mono); }
+.account > .btn,
+.account > .ant-btn { flex: none; }
+
+@media (forced-colors: active) {
+  .nav .ant-btn {
+    border-color: ButtonText;
+  }
+  .account-menu__toggle {
+    border-color: ButtonText;
+  }
+}
+
+/* The overflow menu (OverflowMenu.tsx): a round "⋯" that opens a small
+   panel under its right edge, the same shape as the account menu. */
+.overflow {
+  position: relative;
+  flex: none;
+}
+.overflow > summary {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  list-style: none;
+  border: 1px solid var(--control-line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.overflow > summary::-webkit-details-marker {
+  display: none;
+}
+.overflow[open] > summary,
+.overflow > summary:hover {
+  background: var(--neutral-bg);
+}
+.overflow > summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.overflow__panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.4rem);
+  z-index: 25;
+  display: grid;
+  gap: 0.75rem;
+  width: max-content;
+  min-width: 14rem;
+  max-width: min(24rem, calc(100vw - 2 * var(--gutter)));
+  padding: 0.85rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 28px rgb(32 36 31 / 0.14);
+}

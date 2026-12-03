@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 32 32" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">Autop ATC</title>
+  <desc id="desc">An orange control tower with a bold antenna, tapered cabin and flared base on charcoal.</desc>
+  <path fill="#121415" d="M0 0h32v32H0z"/>
+  <g transform="translate(16 16) scale(1.05) translate(-16 -16)">
+    <path fill="#ebc077" d="M14.75 4h2.5v5h8.25l-3 8.5h-4.25L20.5 25H24v3H8v-3h3.5l2.25-7.5H9.5L6.5 9h8.25V4Z"/>
+    <path fill="#121415" d="M10.5 12h11l-1 3h-9l-1-3Z"/>
+  </g>
+</svg>

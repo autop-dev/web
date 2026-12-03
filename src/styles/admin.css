@@ -1,0 +1,19 @@
+.waitlist-table th,
+.waitlist-table td {
+  overflow-wrap: anywhere;
+}
+
+.waitlist-table .cell-action {
+  white-space: nowrap;
+}
+
+@media (max-width: 40rem) {
+  .waitlist-table-wrap {
+    overflow-x: visible;
+  }
+
+  .waitlist-table .cell-action {
+    text-align: left !important;
+    white-space: normal;
+  }
+}

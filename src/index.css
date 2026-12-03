@@ -1,0 +1,94 @@
+/* Embedded Latin faces (OFL notices beside them in /fonts). Anything they
+   lack, and everything while they load or if they fail, falls through to the
+   system fonts named after them. */
+@font-face {
+  font-family: Geist;
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('/fonts/geist-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin.woff2') format('woff2');
+}
+
+/* Landing-family paper, graphite and gold (the favicon's and the App avatars' #ebc077), with readable semantic tones. */
+:root {
+  --bg: #f5f5ef;
+  --surface: #fffefa;
+  --fg: #20241f;
+  --muted: #60695a;
+  --border: #d8ddcf;
+  /* Field and button boundaries: 3:1 on every surface they sit on. */
+  --control-line: #7c8771;
+  --accent: #426322;
+  --accent-contrast: #f5f5ef;
+  --focus: #52722f;
+  --ok: #3d621e;
+  --ok-bg: #edf4df;
+  --info: #345f75;
+  --info-bg: #eaf1f4;
+  --warn: #83550f;
+  --warn-bg: #fbf1dc;
+  --bad: #a43529;
+  --bad-bg: #fbece7;
+  --bad-contrast: #ffffff;
+  --neutral-bg: #ebeee4;
+  --code-bg: #edf0e6;
+  --brand: #ebc077;
+  --primary: #20241f;
+  --radius: 0.625rem;
+  --font-body:
+    Geist,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  --font-mono:
+    'JetBrains Mono',
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  color-scheme: light;
+  font-family: var(--font-body);
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+}
+
+b,
+strong {
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+::selection { background: var(--brand); color: #20241f; }

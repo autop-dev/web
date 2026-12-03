@@ -1,0 +1,41 @@
+{
+  "name": "web",
+  "private": true,
+  "version": "0.0.1",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "extract:ant-candidate": "NODE_ENV=production tsx scripts/extract-ant-styles.ts",
+    "build": "npm run extract:ant-candidate && tsc -b && vite build",
+    "preview": "vite preview",
+    "lint": "oxlint",
+    "typecheck": "tsc -b",
+    "test": "playwright test",
+    "test:files": "node --test tests/files.test.mjs",
+    "test:staging": "playwright test -c playwright.staging.config.ts --reporter=line",
+    "build:prod": "VITE_API_URL=https://api.autop.dev npm run build",
+    "test:hosting": "playwright test -c playwright.hosting.config.ts",
+    "dev:design": "node --experimental-strip-types scripts/design-preview.ts"
+  },
+  "dependencies": {
+    "antd": "5.29.3",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-markdown": "^10.1.0",
+    "remark-breaks": "^4.0.0"
+  },
+  "devDependencies": {
+    "@ant-design/static-style-extract": "1.0.3",
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^24.13.3",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "@vitejs/plugin-react": "^6.1.1",
+    "oxlint": "^1.81.0",
+    "tsx": "4.23.15",
+    "typescript": "~6.0.2",
+    "vite": "^8.3.0"
+  },
+  "description": "Autop console (app.autop.dev)"
+}

@@ -1,0 +1,102 @@
+/* Organisation guide: a readable column, public or inside the shell. */
+.guide {
+  width: 100%;
+  max-width: 48rem;
+  min-width: 0;
+  display: grid;
+  gap: 1.75rem;
+  overflow-wrap: anywhere;
+}
+.guide .page-header { margin-bottom: 0.25rem; }
+.guide .page-header__actions .btn { white-space: normal; }
+.guide h2 {
+  font-size: 1.15rem;
+  margin: 0 0 0.5rem;
+}
+.guide-reasons,
+.guide-list {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+.guide-reasons li + li,
+.guide-list li + li {
+  margin-top: 0.6rem;
+}
+.guide .steps > li + li {
+  margin-top: 0.9rem;
+}
+/* Signed out there is no shell; borrow the sign-in page's frame. */
+.guide-public {
+  width: 100%;
+  max-width: 50rem;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 2rem 1rem 3rem;
+  display: grid;
+  gap: 1.5rem;
+}
+.guide .steps + .guide-list {
+  margin-top: 0.9rem;
+}
+.guide-section--lead {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.guide-command { min-width: 0; }
+.guide-command pre.code {
+  max-width: 100%;
+  scrollbar-width: thin;
+}
+.guide-command pre.code:focus-visible { outline-offset: 1px; }
+.guide-help { margin-top: 1rem; }
+/* Cheat sheet: one card per intent; stacks on phones, two columns wide. */
+.guide-cheats {
+  list-style: none;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 0.75rem;
+}
+.guide-cheats > li {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  min-width: 0;
+}
+.guide-cheats h3 {
+  font-size: 1rem;
+  margin: 0 0 0.4rem;
+}
+.guide-cheats p {
+  margin: 0.3rem 0 0;
+}
+.guide-cheats__label {
+  display: inline-block;
+  min-width: 2.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.guide pre.code + .btn {
+  margin-bottom: 0.75rem;
+}
+/* Inline-code padding would indent only the first line of a block. */
+.guide pre.code code {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+@media (max-width: 30rem) {
+  .guide .page-header__actions,
+  .guide .page-header__actions .btn { width: 100%; }
+  .guide-command .btn { min-height: 2.75rem; }
+}
+@media (forced-colors: active) {
+  .guide-section--lead { border-color: CanvasText; }
+}

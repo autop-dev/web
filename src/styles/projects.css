@@ -1,0 +1,344 @@
+/* Project detail, board and queue (spec 006 US6). Order, columns and
+   notices are the plane's; these rules only add emphasis and keep long
+   GitHub text wrapping. App.css comes later in the bundle, so a rule here
+   that sets a property App.css also sets needs the stronger selector. */
+
+.project-wizard__progress p {
+  margin: 0 0 0.5rem;
+}
+/* Keep the page spacing while retaining drafts in the inactive settings tab. */
+.project-settings-group:not([hidden]) { display: contents; }
+
+.project-task-form {
+  gap: 1.25rem;
+}
+.project-task-form > h2 {
+  margin-bottom: -0.25rem;
+}
+.project-task-form .help {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.925rem;
+}
+.task-form__summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.project-task-form .form__actions {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+.project-wizard__progress ol {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style-position: inside;
+  color: var(--muted);
+}
+.project-wizard__progress li {
+  overflow-wrap: anywhere;
+}
+.project-wizard__progress [aria-current='step'] {
+  color: var(--fg);
+  font-weight: 700;
+}
+.project-wizard__actions .btn {
+  min-height: 2.75rem;
+}
+.project-wizard__review dd {
+  overflow-wrap: anywhere;
+}
+.project-wizard__review .panel--notice {
+  margin-bottom: 0;
+}
+
+@media (max-width: 40rem) {
+  .project-wizard__progress ol {
+    grid-template-columns: 1fr;
+  }
+  .project-wizard__actions .btn {
+    flex: 1 1 8rem;
+  }
+}
+
+/* Board: urgent cards carry a heavier edge beside their framed chip. */
+.project-sections {
+  margin: -0.35rem 0 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.project-sections__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  min-width: 0;
+}
+.project-sections__links a {
+  min-width: 0;
+  padding: 0.7rem 0;
+  color: var(--muted);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.project-sections__links a[aria-current='page'] {
+  color: var(--text);
+  border-bottom: 0.2rem solid var(--accent);
+  font-weight: 700;
+}
+
+/* Settings ends with one separated destructive task, after every ordinary
+   configuration group. The border remains meaningful without its colour. */
+.project-danger {
+  max-width: 48rem;
+  margin-top: 1.4rem;
+  padding-top: 2rem;
+  border-top: 0.25rem solid var(--bad);
+}
+.project-danger > h2 {
+  margin-bottom: 1rem;
+  color: var(--bad);
+}
+.project-danger .panel--danger h3 { margin-top: 0; }
+.project-danger .btn--danger { min-height: 2.75rem; }
+
+.project-members {
+  max-width: 48rem;
+  margin-top: 2rem;
+}
+.project-members__list {
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+.project-members__row,
+.project-members__add {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  min-width: 0;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.project-members__row > div { min-width: 0; overflow-wrap: anywhere; }
+.project-members__granted { display: block; margin-top: 0.25rem; }
+.project-members__login { flex: 1 1 18rem; min-width: 0; margin: 0; }
+.project-members__login input { width: 100%; }
+
+.project-runners { min-width: 0; }
+.project-runners__list { display: grid; gap: 0; margin: 0.75rem 0; }
+.project-runners__row,
+.project-runners__attach {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.project-runners__row { padding: 0.75rem 0; border-top: 1px solid var(--border); }
+.project-runners__details { display: grid; gap: 0.2rem; min-width: 0; overflow-wrap: anywhere; }
+.project-runners__name,
+.project-runners__owner { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.project-runners__avatar {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.project-runners__attach .native-select-field { flex: 1 1 18rem; min-width: 0; }
+.project-runner-limit { display: grid; justify-items: start; gap: 0.35rem; }
+.project-runner-limit__editor { display: grid; gap: 0.5rem; width: min(100%, 28rem); }
+.project-runner-limit__editor label { display: grid; gap: 0.25rem; }
+.project-runner-limit__editor input { width: 100%; }
+.project-runner-limit__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+@media (max-width: 40rem) {
+  .project-members__row,
+  .project-members__add,
+  .project-runners__row,
+  .project-runners__attach { align-items: stretch; flex-direction: column; }
+  .project-members__login,
+  .project-runners__attach .native-select-field { flex-basis: auto; width: 100%; }
+  .project-runner-limit__actions .btn { flex: 1 1 auto; }
+}
+
+.board-card[data-priority='P0' i] {
+  border-left: 0.375rem solid var(--bad);
+}
+.board-card[data-priority='P1' i] {
+  border-left: 0.375rem solid var(--warn);
+}
+.board-card__meta {
+  overflow-wrap: anywhere;
+}
+.board,
+.board-column,
+.board-card {
+  min-width: 0;
+}
+.board-card__title {
+  overflow-wrap: anywhere;
+}
+
+/* Queue: holds and waiting reasons are what blocks a start. */
+.panel--notice.queue-holds {
+  background: var(--warn-bg);
+  border-left-color: var(--warn);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.queue-waiting {
+  font-weight: 600;
+}
+.queue-row--held .queue-waiting {
+  color: var(--warn);
+}
+/* Stands in for the Priority column, which App.css hides at this width. */
+.queue-priority--inline {
+  display: none;
+}
+
+@media (max-width: 40rem) {
+  /* One row of tabs that scrolls sideways, bleeding into the gutters so the
+     next tab shows at the edge; no dropdown stands in for navigation. */
+  .project-sections {
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+  }
+  .project-sections__links {
+    flex-wrap: nowrap;
+    gap: 1.1rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .project-sections__links::-webkit-scrollbar { display: none; }
+  .project-sections__links a {
+    flex: none;
+    padding: 0.8rem 0;
+    white-space: nowrap;
+  }
+  .queue-priority--inline {
+    display: inline;
+  }
+}
+
+/* Control repository coverage (spec 032 US5): one App per row, its access
+   or the settings link that grants it. */
+.coverage-panel {
+  overflow-wrap: anywhere;
+}
+.coverage-rows {
+  margin: 0.5rem 0 0.75rem;
+}
+.coverage-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+.coverage-row > :first-child {
+  min-width: 9rem;
+  font-weight: 600;
+}
+
+/* Pull requests (spec 037 US4): the plane's merge decision per PR. Reasons
+   and titles are long GitHub/plane text and wrap; tones reuse the tokens
+   and need .badge.badge--* to win over App.css's later .badge. */
+.table--pulls .cell-wrap {
+  overflow-wrap: anywhere;
+}
+.pull-head {
+  font-family: var(--font-mono);
+}
+/* A long or unknown decision wraps instead of widening the table at 390 px. */
+.table--pulls .badge {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* Four columns fit 390 px only with the Jobs table's narrow cell padding. */
+@media (max-width: 40rem) {
+  .table.table--pulls th,
+  .table.table--pulls td {
+    padding-left: 0.4rem;
+    padding-right: 0.4rem;
+  }
+}
+.badge.badge--merge {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+.badge.badge--wait {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+.badge.badge--merge-failed {
+  background: var(--bad-bg);
+  color: var(--bad);
+}
+.badge.badge--disabled {
+  background: var(--neutral-bg);
+  color: var(--muted);
+}
+
+.board-project-name { overflow-wrap: anywhere; }
+/* Plane housekeeping on the project (Last sweep, each repository's worktree
+   cleanup): the plane's own runs, kept out of the Jobs list. Errors and
+   counts are plane text and wrap. */
+.repo-cleanup {
+  display: block;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.plane-error {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--bad);
+  overflow-wrap: anywhere;
+}
+.sweep-notice {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  background: var(--warn-bg);
+  color: var(--warn);
+  overflow-wrap: anywhere;
+}
+
+/* On a phone the queue is stacked rows: position and work, then the target
+   with its priority, then what the item waits on. */
+@media (max-width: 40rem) {
+  .table--queue thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .table--queue,
+  .table--queue tbody {
+    display: block;
+  }
+  .table--queue tbody tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.15rem 0.6rem;
+    padding: 0.7rem 0.85rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .table.table--queue tbody tr > th,
+  .table.table--queue tbody tr > td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .table--queue tbody tr > td:first-child { grid-area: 1 / 1; color: var(--muted); font-family: var(--font-mono); }
+  .table--queue tbody tr > th { grid-area: 1 / 2; }
+  .table--queue tbody tr > th .small { display: inline; margin-left: 0.4rem; font-weight: 400; }
+  .table--queue tbody tr > td:nth-child(3) { grid-area: 2 / 2; }
+  .table--queue tbody tr > td:nth-child(4) { display: none; }
+  .table--queue tbody tr > .queue-waiting { grid-area: 3 / 2; font-size: 0.925rem; }
+}
+
+/* Keep tab content in the main layout without remounting the shared header. */
+.project-tab-content { display: contents; }
