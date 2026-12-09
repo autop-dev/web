@@ -50,11 +50,15 @@ function Progress({ entry }: { entry: AuthoringFiling['items'][string] | undefin
       </span>
     )
   const link = <GitHubLink href={safeGithubUrl(entry.url) ?? targetUrl(entry.issue)}>{targetLabel(entry.issue)}</GitHubLink>
-  if (!entry.error) return link
-  // Filed; the plane is still retrying its links.
+  const notes = [
+    entry.not_assigned?.length ? `Not assigned: ${entry.not_assigned.map((login) => `@${login}`).join(', ')}` : null,
+    entry.assign_error,
+    entry.error,
+  ].filter((note): note is string => !!note)
+  if (notes.length === 0) return link
   return (
     <span className="proposal__error">
-      {link} <span className="muted">· {entry.error}</span>
+      {link}{notes.map((note, index) => <span key={`${index}-${note}`} className="muted"> · {note}</span>)}
     </span>
   )
 }
@@ -94,6 +98,11 @@ function Row({ item, items, session }: RowProps) {
         {item.integration_branch && <code>{item.integration_branch}</code>}
         {item.kind !== 'epic' && item.size_upper_bound != null && <span>≤ {item.size_upper_bound} lines</span>}
         {item.verification_minutes != null && <span>~{item.verification_minutes} min to verify</span>}
+        {item.assignees && (
+          <span>{item.assignees.length === 0
+            ? 'Unassigned'
+            : `${item.assignees.length === 1 ? 'Assignee' : 'Assignees'}: ${item.assignees.map((login) => `@${login}`).join(', ')}`}</span>
+        )}
         {blockers.length > 0 && (
           <span>
             blocked by{' '}
