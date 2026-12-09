@@ -531,6 +531,7 @@ export type ProposalItem = {
   size_upper_bound?: number | null
   verification_minutes?: number | null
   human?: boolean
+  assignees?: string[]
   url?: string | null
 }
 
@@ -566,7 +567,14 @@ export type WritePlan = { plan: 1; writes: PlanWrite[]; discarded: boolean; vali
 /** Per-item filing progress keyed by item index: filed, failed, or absent
  * (pending). A filed item whose links failed keeps its issue beside the error. */
 export type AuthoringFiling = {
-  items: Record<string, { issue: string; url?: string | null; error?: string } | { error: string }>
+  items: Record<string, {
+    issue: string
+    url?: string | null
+    error?: string
+    assignees?: string[]
+    not_assigned?: string[]
+    assign_error?: string
+  } | { error: string }>
   merge: string | null
   confirmed_by: { login: string } | null
 }

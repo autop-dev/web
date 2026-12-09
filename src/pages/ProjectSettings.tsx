@@ -39,6 +39,7 @@ const CONFIG_KEYS = [
   'scheduler',
   'limits',
   'question_mentions',
+  'issue_assignees',
   'obligatory_reviewers',
   'prompt_appends',
   'implement_timeout_seconds',

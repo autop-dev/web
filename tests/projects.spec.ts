@@ -73,6 +73,22 @@ test.describe('projects', () => {
     await expect(help.locator('code', { hasText: /^read_repos$/ })).toBeVisible()
   })
 
+  test('issue_assignees is kept as a plane key', async ({ page }) => {
+    const mock = await mockApi(page)
+    const issueAssignees = ['alice', 'carol']
+    mock.projects.find((project) => project.id === 'p-alpha')!.config = { issue_assignees: issueAssignees }
+    await page.goto('/projects/p-alpha/advanced')
+
+    const config = page.getByRole('form', { name: 'Advanced configuration' })
+    await expect(config.locator('code', { hasText: /^issue_assignees$/ })).toBeVisible()
+    await expect(config.getByLabel('Configuration (JSON)')).toHaveValue(/"issue_assignees": \[/)
+    await config.getByRole('button', { name: 'Save configuration' }).click()
+
+    const patches = mock.mutations().filter((request) => request.method === 'PATCH')
+    expect(patches).toHaveLength(1)
+    expect(patches[0].body).toEqual({ config: { issue_assignees: issueAssignees } })
+  })
+
   test('saves runner_requires and shows a validation error', async ({ page }) => {
     const mock = await mockApi(page)
     const projectPath = `/api/v1/workspaces/${WS}/projects/p-alpha`

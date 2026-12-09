@@ -1453,6 +1453,21 @@ test('S9.1 proposal_card_single_issue_count', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'File 1 issue', exact: true })).toBeVisible()
 })
 
+test('proposal card shows assignees or Unassigned and nothing when absent', async ({ page }) => {
+  const mock = await mockApi(page)
+  const items = mock.proposal().items as Record<string, unknown>[]
+  items[0] = { ...items[0], assignees: ['alice', 'carol'] }
+  items[1] = { ...items[1], assignees: [] }
+  items[3] = { ...items[3], assignees: ['alice'] }
+  mock.proposals['as-proposed'] = mock.proposal(items)
+  await page.goto('/projects/p-alpha/authoring/as-proposed')
+
+  await expect(rows(page).nth(0).locator('.proposal__meta')).toContainText('Assignees: @alice, @carol')
+  await expect(rows(page).nth(1).locator('.proposal__meta')).toContainText('Unassigned')
+  await expect(rows(page).nth(2).locator('.proposal__meta')).not.toContainText(/Assign/)
+  await expect(rows(page).nth(3).locator('.proposal__meta')).toContainText('Assignee: @alice')
+})
+
 test('S9.2 body_expands_safely_and_card_is_read_only', async ({ page }) => {
   await mockApi(page)
   await page.goto('/projects/p-alpha/authoring/as-proposed')
@@ -1528,6 +1543,20 @@ test('S9.3 file_confirmation_filing_progress_then_filed_links', async ({ page })
   await expect(page.locator('.authoring-closed').getByRole('link', { name: 'acme/api#100' })).toBeVisible()
   await expect(page.getByLabel('Message')).toHaveCount(0)
   await expect(card(page).getByRole('button', { name: /File|Discard|Retry/ })).toHaveCount(0)
+})
+
+test('filing view shows not-assigned logins and the assign error', async ({ page }) => {
+  const mock = await mockApi(page)
+  mock.fileItems('as-proposed', {
+    0: { issue: 'acme/api#100', assignees: ['alice'], not_assigned: ['zed'] },
+    1: { issue: 'acme/api#101', assignees: [], assign_error: 'GitHub refused the assignee request' },
+  })
+  await page.goto('/projects/p-alpha/authoring/as-proposed')
+
+  await expect(rows(page).nth(0).getByRole('link', { name: 'acme/api#100' })).toBeVisible()
+  await expect(rows(page).nth(0)).toContainText('Not assigned: @zed')
+  await expect(rows(page).nth(1).getByRole('link', { name: 'acme/api#101' })).toBeVisible()
+  await expect(rows(page).nth(1)).toContainText('GitHub refused the assignee request')
 })
 
 test('S9.4 failed_item_shows_error_and_retry_files_only_the_missing', async ({ page }) => {

@@ -1671,7 +1671,13 @@ export class MockApi {
 
   /** Records filing outcomes by item index (`{ issue }`, `{ error }`, or both
    * when the links failed); the session is `filed` once every item has an issue. */
-  fileItems(sid: string, outcomes: Record<number, { issue: string; error?: string } | { error: string }>) {
+  fileItems(sid: string, outcomes: Record<number, {
+    issue: string
+    error?: string
+    assignees?: string[]
+    not_assigned?: string[]
+    assign_error?: string
+  } | { error: string }>) {
     const session = this.findAuthoring(sid)
     const filing = (this.filings[sid] ??= { items: {}, merge: null, confirmed_by: { login: 'octocat' } })
     const items = filing.items as Record<string, Json>
