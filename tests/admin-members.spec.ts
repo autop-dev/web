@@ -59,7 +59,22 @@ test('S3.2 approves pending and handles revoked and missing entries', async ({ p
   await page.getByRole('tab', { name: 'Approved' }).click()
   await expect(page.getByRole('row').filter({ hasText: 'octocat' })).toBeVisible()
 
+  // A different administrator revokes the account after this page approved it.
+  mock.approvedMembers = mock.approvedMembers.filter((member) => member.github_user_id !== 101)
+  mock.waitlist.push({
+    github_user_id: 101,
+    login: 'octocat',
+    name: 'The Octocat',
+    avatar_url: null,
+    attempts: 0,
+    first_seen_at: new Date().toISOString(),
+    last_seen_at: new Date().toISOString(),
+    previously_approved: true,
+  })
+  await page.getByRole('button', { name: 'Refresh' }).click()
   await page.getByRole('tab', { name: 'Pending' }).click()
+  await expect(page.getByRole('row').filter({ hasText: 'octocat' })).toContainText('previously approved')
+
   mock.failures[`POST ${approvePath(202)}`] = { status: 404, detail: 'not found' }
   mock.waitlist = mock.waitlist.filter((entry) => entry.github_user_id !== 202)
   const hubot = page.getByRole('row').filter({ hasText: 'hubot' })

@@ -16,10 +16,14 @@ export default function AdminMembersPage() {
   const { me } = useWorkspace()
   const location = useLocation()
   const tab = location.search.get('tab') === 'approved' ? 'approved' : 'pending'
-  const removedPending = useRef(new Set<number>())
+  const membersRequest = useRef(0)
+  const approvedThroughRequest = useRef(new Map<number, number>())
   const members = useResource(async () => {
+    const request = ++membersRequest.current
     const result = await endpoints.adminMembers()
-    return { ...result, pending: result.pending.filter((item) => !removedPending.current.has(item.github_user_id)) } }, [])
+    return { ...result, pending: result.pending.filter((item) =>
+      (approvedThroughRequest.current.get(item.github_user_id) ?? 0) < request) }
+  }, [])
   const action = useAction()
   const [status, setStatus] = useState('')
   const statusRef = useRef<HTMLParagraphElement>(null)
@@ -38,7 +42,7 @@ export default function AdminMembersPage() {
       }
     })
     if (!result) return
-    removedPending.current.add(entry.github_user_id)
+    approvedThroughRequest.current.set(entry.github_user_id, membersRequest.current)
     members.setData((current) => current && ({ ...current,
       pending: current.pending.filter((item) => item.github_user_id !== entry.github_user_id) }))
     setStatus(result.approved
@@ -60,7 +64,7 @@ export default function AdminMembersPage() {
   async function revoke(member: ApprovedMember) {
     const result = await action.run(() => endpoints.revokeMember(member.tenant_id))
     if (!result) return
-    removedPending.current.delete(member.github_user_id)
+    approvedThroughRequest.current.delete(member.github_user_id)
     members.setData((current) => current && ({ ...current,
       approved: current.approved.filter((item) => item.tenant_id !== member.tenant_id) }))
     members.reload()
