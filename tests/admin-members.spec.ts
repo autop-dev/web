@@ -106,6 +106,66 @@ test('S3.3 approved columns and protected rows have no actions', async ({ page }
   }
 })
 
+test('FR-011 approval after administrator demotion shows not found and keeps the pending row', async ({ page }) => {
+  const mock = await mockApi(page)
+  await openMembers(page, mock)
+  const octocat = page.getByRole('row').filter({ hasText: 'octocat' })
+  await octocat.getByRole('button', { name: 'Approve' }).click()
+  mock.platformAdmin = false
+  const mark = mock.requests.length
+  await page.getByRole('dialog').getByRole('button', { name: 'Approve' }).click()
+
+  await expect(page.getByRole('alert')).toContainText('Not found')
+  await expect(octocat).toBeVisible()
+  await expect(page.getByRole('status')).toHaveCount(0)
+  expect(mock.waitlist.some((entry) => entry.github_user_id === 101)).toBe(true)
+  expect(mock.requests.slice(mark).filter((request) => request.url.pathname.startsWith(LIST))
+    .map((request) => `${request.method} ${request.url.pathname}`)).toEqual([
+      `POST ${approvePath(101)}`, `GET ${LIST}`,
+    ])
+})
+
+test('FR-013 stale refresh preserves confirmed level changes and later refresh stays authoritative', async ({ page }) => {
+  const mock = await mockApi(page)
+  await openMembers(page, mock)
+  await page.getByRole('tab', { name: 'Approved' }).click()
+  const alice = page.getByRole('row').filter({ hasText: 'alice' })
+
+  for (const next of ['admin', 'member']) {
+    const snapshot = JSON.stringify({ pending: mock.waitlist, approved: mock.approvedMembers })
+    let release!: () => void
+    const held = new Promise<void>((resolve) => { release = resolve })
+    await page.route(`**${LIST}`, async (route) => {
+      await held
+      await route.fulfill({
+        status: 200,
+        headers: {
+          'content-type': 'application/json',
+          'access-control-allow-origin': new URL(page.url()).origin,
+          'access-control-allow-credentials': 'true',
+        },
+        body: snapshot,
+      })
+    }, { times: 1 })
+    const refresh = page.waitForRequest((request) => new URL(request.url()).pathname === LIST)
+    await page.getByRole('button', { name: 'Refresh', exact: true }).click()
+    await refresh
+    await alice.getByRole('button', { name: `Make ${next}` }).click()
+    await page.getByRole('dialog').getByRole('button', { name: `Make ${next}` }).click()
+    const level = next === 'admin' ? 'Admin' : 'Member'
+    await expect(page.getByRole('status')).toHaveText(`alice now has ${level} access.`)
+    release()
+    await expect(page.getByRole('button', { name: 'Refresh', exact: true })).toBeEnabled()
+    await expect(alice.getByRole('cell', { name: level, exact: true })).toBeVisible()
+    await expect(alice.getByRole('button', { name: next === 'admin' ? 'Make member' : 'Make admin' })).toBeVisible()
+  }
+
+  // A later refresh must still reflect a change made by another administrator.
+  mock.approvedMembers.find((member) => member.tenant_id === 'tenant-alice')!.access_level = 'admin'
+  await page.getByRole('button', { name: 'Refresh', exact: true }).click()
+  await expect(alice.getByRole('button', { name: 'Make member' })).toBeVisible()
+})
+
 test('S3.4 changes level revokes and preserves a refused row', async ({ page }) => {
   const mock = await mockApi(page)
   await openMembers(page, mock)

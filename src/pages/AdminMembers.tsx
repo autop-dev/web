@@ -18,11 +18,16 @@ export default function AdminMembersPage() {
   const tab = location.search.get('tab') === 'approved' ? 'approved' : 'pending'
   const membersRequest = useRef(0)
   const approvedThroughRequest = useRef(new Map<number, number>())
+  const levelsThroughRequest = useRef(new Map<string, { request: number; level: ApprovedMember['access_level'] }>())
   const members = useResource(async () => {
     const request = ++membersRequest.current
     const result = await endpoints.adminMembers()
     return { ...result, pending: result.pending.filter((item) =>
-      (approvedThroughRequest.current.get(item.github_user_id) ?? 0) < request) }
+      (approvedThroughRequest.current.get(item.github_user_id) ?? 0) < request),
+    approved: result.approved.map((item) => {
+      const changed = levelsThroughRequest.current.get(item.tenant_id)
+      return changed && request <= changed.request ? { ...item, access_level: changed.level } : item
+    }) }
   }, [])
   const action = useAction()
   const [status, setStatus] = useState('')
@@ -37,7 +42,11 @@ export default function AdminMembersPage() {
         const approved = await endpoints.approveMember(entry.github_user_id)
         return { approved: true, login: approved.login }
       } catch (error) {
-        if (error instanceof ApiError && error.kind === 'not_found') return { approved: false, login: entry.login }
+        if (error instanceof ApiError && error.kind === 'not_found') {
+          // Both a missing entry and loss of administrator access answer 404.
+          await endpoints.adminMembers()
+          return { approved: false, login: entry.login }
+        }
         throw error
       }
     })
@@ -54,6 +63,8 @@ export default function AdminMembersPage() {
     const next = member.access_level === 'member' ? 'admin' : 'member'
     const result = await action.run(() => endpoints.setMemberLevel(member.tenant_id, next))
     if (!result) return
+    // Reconcile reads already in flight; later refreshes remain authoritative.
+    levelsThroughRequest.current.set(member.tenant_id, { request: membersRequest.current, level: result.access_level })
     members.setData((current) => current && ({ ...current,
       approved: current.approved.map((item) => item.tenant_id === member.tenant_id
         ? { ...item, access_level: result.access_level } : item),
