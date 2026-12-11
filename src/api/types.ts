@@ -12,7 +12,7 @@ export type Me = {
   platform_admin?: boolean
 }
 
-export type WaitlistEntry = {
+export type PendingMember = {
   github_user_id: number
   login: string
   name: string | null
@@ -20,9 +20,17 @@ export type WaitlistEntry = {
   attempts: number
   first_seen_at: string
   last_seen_at: string
+  previously_approved: boolean
 }
 
-export type WaitlistGrant = {
+export type ApprovedMember = {
+  tenant_id: string; github_user_id: number; login: string; name: string | null; avatar_url: string | null
+  access_level: 'member' | 'admin'; registered_at: string; approved_at: string | null
+  approved_by_login: string | null; protected: boolean
+}
+export type MembersList = { pending: PendingMember[]; approved: ApprovedMember[] }
+
+export type MemberApproval = {
   tenant_id: string
   github_user_id: number
   login: string

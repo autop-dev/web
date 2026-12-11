@@ -21,6 +21,8 @@ import type {
   JobCreate,
   JobDetail,
   LoadSeries,
+  MemberApproval,
+  MembersList,
   Me,
   Org,
   OrgCandidate,
@@ -40,8 +42,6 @@ import type {
   ServingRunner,
   SetupFacts,
   SweepHistoryEntry,
-  WaitlistEntry,
-  WaitlistGrant,
   WorkspaceAuthoringList,
 } from './types'
 
@@ -61,9 +61,13 @@ const withAuthoringKind = <T extends AuthoringSessionSummary>(session: T): T =>
 export const endpoints = {
   me: () => api.get<Me>('/api/v1/me', { quiet: true }),
   logout: () => api.post<void>('/api/v1/session/logout'),
-  adminWaitlist: () => api.get<WaitlistEntry[]>('/api/v1/admin/waitlist', { local: true }),
-  grantWaitlist: (githubUserId: number) =>
-    api.post<WaitlistGrant>(`/api/v1/admin/waitlist/${enc(String(githubUserId))}/grant`, undefined, { local: true }),
+  adminMembers: () => api.get<MembersList>('/api/v1/admin/members', { local: true }),
+  approveMember: (githubUserId: number) =>
+    api.post<MemberApproval>(`/api/v1/admin/members/pending/${enc(String(githubUserId))}/approve`, undefined, { local: true }),
+  setMemberLevel: (tenantId: string, accessLevel: 'member' | 'admin') =>
+    api.put<{ access_level: 'member' | 'admin'; changed: boolean }>(`/api/v1/admin/members/${enc(tenantId)}/level`, { access_level: accessLevel }, { local: true }),
+  revokeMember: (tenantId: string) =>
+    api.post<{ changed: boolean }>(`/api/v1/admin/members/${enc(tenantId)}/revoke`, undefined, { local: true }),
 
   orgs: (w: string) => api.get<Org[]>(ws(w, '/orgs')),
   orgCandidates: (w: string) => api.get<OrgCandidate[]>(ws(w, '/org-candidates')),

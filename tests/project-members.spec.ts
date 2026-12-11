@@ -115,13 +115,13 @@ test('empty_members_and_role_visibility', async ({ page }) => {
   await openMembers(page)
   const section = page.getByRole('region', { name: 'Members' })
   await expect(section.getByLabel('GitHub username')).toBeVisible()
-  await expect(section.getByRole('link', { name: 'Open Waitlist' })).toHaveCount(0)
+  await expect(section.getByRole('link', { name: 'Open Members' })).toHaveCount(0)
   await expect(section).toContainText('No one else is a member')
 
   mock.platformAdmin = true
   await page.reload()
-  await expect(page.getByRole('region', { name: 'Members' }).getByRole('link', { name: 'Open Waitlist' }))
-    .toHaveAttribute('href', '/admin/waitlist')
+  await expect(page.getByRole('region', { name: 'Members' }).getByRole('link', { name: 'Open Members' }))
+    .toHaveAttribute('href', '/admin/members')
 
   await page.goto('/projects/p-alpha/settings')
   await expect(page.getByRole('heading', { name: 'Members' })).toHaveCount(0)

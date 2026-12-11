@@ -79,7 +79,7 @@ export function ProjectMembers({ project }: { project: Project }) {
   return (
     <section className="project-members" aria-labelledby="project-members-heading">
       <h2 id="project-members-heading">Members</h2>
-      {me.platform_admin && <p className="help"><Link to="/admin/waitlist">Open Waitlist</Link> to approve new accounts.</p>}
+      {me.platform_admin && <p className="help"><Link to="/admin/members">Open Members</Link> to approve new accounts.</p>}
       {resource.loading && !resource.data ? <Loading /> : resource.data && (
         <>
           <form className="project-members__add" onSubmit={(event) => void add(event)} noValidate>
