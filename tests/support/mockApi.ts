@@ -945,6 +945,7 @@ export class MockApi {
   tenant: Json
   workspaces: Json[]
   waitlist: Json[]
+  approvedMembers: Json[]
   failures: Record<string, { status: number; detail: unknown }>
   /** Requests deliberately failed at the network layer. */
   aborts = new Set<string>()
@@ -1034,6 +1035,7 @@ export class MockApi {
         attempts: 3,
         first_seen_at: ago(180),
         last_seen_at: ago(20),
+        previously_approved: false,
       },
       {
         github_user_id: 202,
@@ -1043,6 +1045,45 @@ export class MockApi {
         attempts: 1,
         first_seen_at: ago(60),
         last_seen_at: ago(60),
+        previously_approved: true,
+      },
+    ]
+    this.approvedMembers = [
+      {
+        tenant_id: 't-1',
+        github_user_id: 303,
+        login: 'maria',
+        name: 'Maria Lopez',
+        avatar_url: null,
+        access_level: 'admin',
+        registered_at: ago(1000),
+        approved_at: null,
+        approved_by_login: null,
+        protected: false,
+      },
+      {
+        tenant_id: 'tenant-operator',
+        github_user_id: 14872445,
+        login: 'operator',
+        name: 'Autop Operator',
+        avatar_url: null,
+        access_level: 'admin',
+        registered_at: ago(2000),
+        approved_at: ago(1900),
+        approved_by_login: 'operator',
+        protected: true,
+      },
+      {
+        tenant_id: 'tenant-alice',
+        github_user_id: 404,
+        login: 'alice',
+        name: 'Alice Example',
+        avatar_url: null,
+        access_level: 'member',
+        registered_at: ago(900),
+        approved_at: ago(800),
+        approved_by_login: 'maria',
+        protected: false,
       },
     ]
     this.orgs = empty
@@ -1878,6 +1919,61 @@ export class MockApi {
         login: entry.login,
         created: true,
       })
+    }
+    if (path === '/api/v1/admin/members' && method === 'GET') {
+      return this.json(route, 200, { pending: this.waitlist, approved: this.approvedMembers })
+    }
+    const approve = /^\/api\/v1\/admin\/members\/pending\/(\d+)\/approve$/.exec(path)
+    if (approve && method === 'POST') {
+      const id = Number(approve[1])
+      const entry = this.waitlist.find((item) => item.github_user_id === id)
+      if (!entry) return this.notFound(route)
+      this.waitlist = this.waitlist.filter((item) => item.github_user_id !== id)
+      const existing = this.approvedMembers.find((item) => item.github_user_id === id)
+      if (existing) existing.access_level = 'member'
+      else this.approvedMembers.push({
+        tenant_id: `tenant-${id}`,
+        github_user_id: id,
+        login: entry.login,
+        name: entry.name,
+        avatar_url: entry.avatar_url,
+        access_level: 'member',
+        registered_at: new Date().toISOString(),
+        approved_at: new Date().toISOString(),
+        approved_by_login: this.tenant.login,
+        protected: false,
+      })
+      return this.json(route, 200, {
+        tenant_id: existing?.tenant_id ?? `tenant-${id}`,
+        github_user_id: id,
+        login: entry.login,
+        created: !existing,
+      })
+    }
+    const level = /^\/api\/v1\/admin\/members\/([^/]+)\/level$/.exec(path)
+    if (level && method === 'PUT') {
+      const member = this.approvedMembers.find((item) => item.tenant_id === level[1])
+      if (!member) return this.notFound(route)
+      const changed = member.access_level !== (body as Json).access_level
+      member.access_level = (body as Json).access_level
+      return this.json(route, 200, { access_level: member.access_level, changed })
+    }
+    const revoke = /^\/api\/v1\/admin\/members\/([^/]+)\/revoke$/.exec(path)
+    if (revoke && method === 'POST') {
+      const member = this.approvedMembers.find((item) => item.tenant_id === revoke[1])
+      if (!member) return this.notFound(route)
+      this.approvedMembers = this.approvedMembers.filter((item) => item.tenant_id !== revoke[1])
+      this.waitlist.push({
+        github_user_id: member.github_user_id,
+        login: member.login,
+        name: member.name,
+        avatar_url: member.avatar_url,
+        attempts: 0,
+        first_seen_at: new Date().toISOString(),
+        last_seen_at: new Date().toISOString(),
+        previously_approved: true,
+      })
+      return this.json(route, 200, { changed: true })
     }
     const match = /^\/api\/v1\/workspaces\/([^/]+)(\/.*)?$/.exec(path)
     if (!match || !this.workspaces.some((workspace) => workspace.id === match[1])) return this.notFound(route)

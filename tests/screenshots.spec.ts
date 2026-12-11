@@ -68,34 +68,32 @@ type Screen = {
 const SCREENS: Screen[] = [
   { name: 'ant-candidate', path: '/ant-candidate.html', signedIn: false },
   {
-    name: 'waitlist',
-    path: '/admin/waitlist',
+    name: 'members',
+    path: '/admin/members',
     seed: (mock) => { mock.platformAdmin = true },
   },
   {
-    name: 'waitlist-empty',
-    path: '/admin/waitlist',
+    name: 'members-empty',
+    path: '/admin/members',
     seed: (mock) => {
       mock.platformAdmin = true
       mock.waitlist = []
     },
   },
   {
-    name: 'waitlist-error',
-    path: '/admin/waitlist',
+    name: 'members-error',
+    path: '/admin/members',
     seed: (mock) => {
       mock.platformAdmin = true
-      mock.failures['GET /api/v1/admin/waitlist'] = { status: 503, detail: 'Waitlist temporarily unavailable' }
+      mock.failures['GET /api/v1/admin/members'] = { status: 503, detail: 'Members temporarily unavailable' }
     },
   },
   {
-    name: 'waitlist-granted',
-    path: '/admin/waitlist',
+    name: 'members-approved',
+    path: '/admin/members?tab=approved',
     seed: (mock) => { mock.platformAdmin = true },
     before: async (page) => {
-      await page.getByRole('row').filter({ hasText: 'octocat' }).getByRole('button', { name: 'Grant access' }).click()
-      await page.getByRole('dialog').getByRole('button', { name: 'Grant access' }).click()
-      await expect(page.getByRole('status')).toContainText('octocat now has access')
+      await expect(page.getByRole('table', { name: 'Approved accounts' })).toBeVisible()
     },
   },
   { name: 'chat', path: '/chat' },

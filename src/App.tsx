@@ -29,7 +29,7 @@ import RunnerEditPage from './pages/RunnerEdit'
 import RunnerNewPage from './pages/RunnerNew'
 import RunnersPage from './pages/Runners'
 import SignInPage from './pages/SignIn'
-import AdminWaitlistPage from './pages/AdminWaitlist'
+import AdminMembersPage from './pages/AdminMembers'
 import './App.css'
 import './styles/shell.css'
 import './styles/chat.css'
@@ -50,9 +50,15 @@ type Route = {
   access?: 'owner' | 'project'
 }
 
-function AdminWaitlistRoute() {
+function AdminMembersRoute() {
   const { platformAdmin } = useSession()
-  return platformAdmin ? <AdminWaitlistPage /> : <NotFoundPage />
+  return platformAdmin ? <AdminMembersPage /> : <NotFoundPage />
+}
+
+function AdminWaitlistRedirect() {
+  const { platformAdmin } = useSession()
+  useEffect(() => { if (platformAdmin) navigate('/admin/members', { replace: true }) }, [platformAdmin])
+  return platformAdmin ? <Loading label="Opening members…" /> : <NotFoundPage />
 }
 
 function ReadOnlyRoute() {
@@ -145,7 +151,8 @@ const ROUTES: Route[] = [
   },
   { path: '/jobs', render: () => <JobsPage /> },
   { path: '/jobs/:id', render: (p) => <JobDetailPage key={p.id} id={p.id} /> },
-  { path: '/admin/waitlist', render: () => <AdminWaitlistRoute /> },
+  { path: '/admin/members', render: () => <AdminMembersRoute /> },
+  { path: '/admin/waitlist', render: () => <AdminWaitlistRedirect /> },
 ]
 
 // Daily destinations in the order they are reached for: planning, what needs
@@ -159,7 +166,7 @@ const NAV: NavItem[] = [
   { to: '/jobs', label: 'Jobs', icon: 'jobs' },
   { to: '/runners', label: 'Runners', icon: 'runners' },
   { to: '/orgs', label: 'Organisations', icon: 'orgs' },
-  { to: '/admin/waitlist', label: 'Waitlist', icon: 'jobs', platformAdminOnly: true },
+  { to: '/admin/members', label: 'Members', icon: 'jobs', platformAdminOnly: true },
 ]
 
 // At or below this width the navigation is the phone drawer (shell.css).
